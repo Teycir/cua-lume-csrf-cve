@@ -1,0 +1,130 @@
+# cua / lume — vulnerable code excerpts
+# commit 038143fb22025186d2c14a57c6571b1c99c15d10  (2026-12-12)
+
+## libs/lume/src/Server/Server.swift:24-70 (HTTPChannelHandler: headers parsed, never checked)
+private final class HTTPChannelHandler: ChannelInboundHandler, @unchecked Sendable {
+    typealias InboundIn = HTTPServerRequestPart
+    typealias OutboundOut = HTTPServerResponsePart
+
+    private var requestHead: HTTPRequestHead?
+    private var bodyBuffer: ByteBuffer = ByteBuffer()
+    private let server: Server
+
+    init(server: Server) {
+        self.server = server
+    }
+
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        switch unwrapInboundIn(data) {
+        case .head(let head):
+            requestHead = head
+            bodyBuffer.clear()
+        case .body(var buf):
+            bodyBuffer.writeBuffer(&buf)
+        case .end:
+            guard let head = requestHead else { return }
+            let bodyData: Data? =
+                bodyBuffer.readableBytes > 0 ? Data(bodyBuffer.readableBytesView) : nil
+            var headers: [String: String] = [:]
+            for (name, value) in head.headers {
+                headers[name.description] = value
+            }
+            let request = HTTPRequest(
+                method: head.method.rawValue,
+                path: head.uri,
+                headers: headers,
+                body: bodyData
+            )
+            Logger.info(
+                "Received request",
+                metadata: [
+                    "method": request.method,
+                    "path": request.path,
+                    "body": String(data: bodyData ?? Data(), encoding: .utf8) ?? "",
+                ])
+
+            // Bridge to Swift concurrency via an EventLoopPromise so that
+            // ChannelHandlerContext (non-Sendable) is only ever accessed on
+            // the event loop — never sent across actor boundaries.
+            let promise = context.eventLoop.makePromise(of: HTTPResponse.self)
+            let srv = server
+            Task {
+
+## libs/lume/src/Server/Server.swift:476-481 (loopback bind)
+
+        do {
+            let channel = try await bootstrap.bind(host: "127.0.0.1", port: Int(portNumber)).get()
+            serverChannel = channel
+            Logger.info("Server started", metadata: ["port": "\(portNumber)"])
+            try await channel.closeFuture.get()
+
+## libs/lume/src/Server/Requests.swift:42-66 (sharedDirectories: existence check only, readOnly default false)
+    struct SharedDirectoryRequest: Codable {
+        let hostPath: String
+        let readOnly: Bool?
+    }
+
+    func parse() throws -> [SharedDirectory] {
+        guard let sharedDirectories = sharedDirectories else { return [] }
+
+        return try sharedDirectories.map { dir -> SharedDirectory in
+            // Validate that the host path exists and is a directory
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: dir.hostPath, isDirectory: &isDirectory),
+                isDirectory.boolValue
+            else {
+                throw ValidationError(
+                    "Host path does not exist or is not a directory: \(dir.hostPath)")
+            }
+
+            return SharedDirectory(
+                hostPath: dir.hostPath,
+                tag: VZVirtioFileSystemDeviceConfiguration.macOSGuestAutomountTag,
+                readOnly: dir.readOnly ?? false
+            )
+        }
+    }
+
+## libs/lume/src/LumeController.swift:1950-1962 (validateSharedDirectories: no allowlist)
+    private func validateSharedDirectories(_ directories: [SharedDirectory]) throws {
+        for dir in directories {
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: dir.hostPath, isDirectory: &isDirectory),
+                isDirectory.boolValue
+            else {
+                throw ValidationError(
+                    "Host path does not exist or is not a directory: \(dir.hostPath)")
+            }
+        }
+    }
+
+    public func validateVMExists(_ name: String, storage: String? = nil) throws -> String? {
+
+## libs/lume/src/Server/Handlers.swift:688-700 (handlePull: registry/organization from body)
+    func handlePull(_ body: Data?) async throws -> HTTPResponse {
+        guard let body = body,
+            let request = try? JSONDecoder().decode(PullRequest.self, from: body)
+        else {
+            return HTTPResponse(
+                statusCode: .badRequest,
+                headers: ["Content-Type": "application/json"],
+                body: try JSONEncoder().encode(APIError(message: "Invalid request body"))
+            )
+        }
+
+        // Telemetry: the catalog id or `custom`, never the reference.
+        TelemetryClient.shared.record(event: TelemetryEvent.apiPull, properties: [
+
+## libs/lume/src/Commands/Serve.swift:1-12 (no auth flag, default port)
+import ArgumentParser
+import Foundation
+
+struct Serve: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Start the VM management server"
+    )
+
+    @Option(help: "Port to listen on (HTTP mode only)")
+    var port: UInt16 = LumeChannel.current.lumePort
+
+    @Flag(name: .long, help: "Run as MCP server (stdio transport) for AI agent integration")

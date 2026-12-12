@@ -1,0 +1,34 @@
+Target: trycua/cua libs/lume (Lume 0.11.0)
+Commit: 038143fb22025186d2c14a57c6571b1c99c15d10
+Commit date: 2026-12-12
+Clone depth: 1 commit (shallow clone)
+Audit host: Linux 6.14.0-37-generic x86_64
+Lume cannot run on the audit host: Swift + Apple Virtualization Framework, macOS only.
+Scope: static source audit. No build, no server run, no request sent to trycua services.
+
+lume default port (libs/lume/src/FileSystem/LumeChannel.swift:38-46):
+    }
+
+    /// The Lume server's port.
+    var lumePort: UInt16 {
+        switch self {
+        case .stable: return 7777
+        case .local: return 7787
+        }
+    }
+
+Route registrations in Server.swift: 26  (grep -cE '^[[:space:]]+Route\(')
+
+HTTP request-header checks anywhere under libs/lume/src:
+  grep -rniE '\borigin\b|\breferer\b|sec-fetch|"Host"' libs/lume/src --include=*.swift
+  Matches, and what each one is:
+    libs/lume/src/Utils/CommandDocExtractor.swift:440        doc text (audio device help)
+    libs/lume/src/Commands/GuestPower.swift:95               Logger metadata "host"
+    libs/lume/src/Commands/SSH.swift:82                       Logger metadata "host"
+    libs/lume/src/Server/APIDocExtractor.swift:326           doc text (audio device help)
+    libs/lume/src/Server/Requests.swift:30                   doc comment (audio device)
+    libs/lume/src/VM/VMDisplayPresenter.swift:338,410        NSRect(origin: .zero)
+    libs/lume/src/Unattended/UnattendedInstaller.swift:211,234  Logger metadata "host"
+    libs/lume/src/Unattended/HealthCheckRunner.swift:30,54,80,90  Logger metadata "host"
+  No match is a check on an HTTP request header. The server never reads Host,
+  Origin, Referer or Sec-Fetch-Site.

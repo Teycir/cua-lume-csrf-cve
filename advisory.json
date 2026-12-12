@@ -1,0 +1,57 @@
+{
+  "schema": "cve-repo-advisory/1",
+  "repo": null,
+  "as_of": "2026-12-12",
+  "source_of_truth": "This pack's own files. Null means not recorded here; never infer or invent values.",
+  "title": "lume: loopback HTTP API has no Host, Origin or Content-Type check (LUME-CSRF-01)",
+  "product": {
+    "name": "trycua/cua — lume (Lume 0.11.0)",
+    "upstream": "https://github.com/trycua/cua",
+    "path": "libs/lume"
+  },
+  "summary": "`lume serve` listens on 127.0.0.1:7777 with no authentication and no Host, Origin or Content-Type check. Any web page can send CORS-simple POSTs that run, stop, delete and rename VMs, pull images from any registry and push a local VM disk to any registry. POST /lume/vms/:name/run accepts sharedDirectories with no allowlist and readOnly defaulting to false, so an attacker image can mount the user's home folder read-write and reach host code execution. DNS rebinding also lets the page read answers (VM list, VNC URLs with passwords, daemon log).",
+  "affected": "lume <= 0.11.0 (commit 038143f). Same sharedDirectories parse present at nightly tags for 0.10.1 and 0.7.3; earlier tags not checked.",
+  "fix_status": "No fix recorded as of 2026-12-12.",
+  "cwe": ["CWE-352", "CWE-306", "CWE-346", "CWE-73"],
+  "findings": [
+    {
+      "id": "LUME-CSRF-01",
+      "title": "lume serve loopback API: no auth, no Host/Origin/Content-Type check -> CSRF and DNS rebinding -> VM control, host file write, VM disk exfiltration",
+      "severity": "High",
+      "cvss_version": "3.1",
+      "cvss_score": 9.5,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L",
+      "cwe": ["CWE-352", "CWE-306", "CWE-346", "CWE-73"],
+      "cve": null,
+      "status": "Reported privately 2026-12-12 via GHSA-3xhw-9fm8-65mm",
+      "note": "9.6 if A:H. Static finding; lume needs macOS, audit host was Linux, PoCs not executed."
+    }
+  ],
+  "cve": {
+    "ids": [],
+    "status": "No CVE requested. GitHub private advisory GHSA-3xhw-9fm8-65mm."
+  },
+  "ghsa": {
+    "id": "GHSA-3xhw-9fm8-65mm",
+    "url": "https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm",
+    "submitted": "2026-12-12",
+    "public": false
+  },
+  "related_cves": [],
+  "disclosure": "GitHub private vulnerability reporting only (trycua/cua/.github/SECURITY.md). Submitted 2026-12-12; no public issue; no fixed deadline.",
+  "status": "Open — reported privately, no fix or advisory publication confirmed.",
+  "notes": [
+    "The advisory page returned HTTP 404 to an unauthenticated fetch when this pack was written; treat the GHSA as private, not published.",
+    "The guest-to-host write path is reasoned from source and was not executed."
+  ],
+  "files": {
+    "readme": "README.md",
+    "reports": ["cve-submission/report.md"],
+    "status_records": ["disclosure/contact-log.md"],
+    "poc": ["pocs/"],
+    "evidence": ["evidence/"],
+    "submission": ["cve-submission/"],
+    "disclosure": ["disclosure/"],
+    "checksums": ["SHA256SUMS.txt", "evidence/SHA256SUMS.txt"]
+  }
+}
