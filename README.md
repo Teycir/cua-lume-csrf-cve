@@ -38,6 +38,7 @@ comes from reading the source, not from running the server.
 | 2026-12-12 | Run route, pull route, push route and `sharedDirectories` parse traced end to end; code excerpts captured. | [`evidence/source_snippets.txt`](evidence/source_snippets.txt) |
 | 2026-12-12 | Full report written; GitHub private advisory text prepared. | [`cve-submission/report.md`](cve-submission/report.md) · [`cve-submission/advisory.md`](cve-submission/advisory.md) |
 | 2026-12-12 (time not recorded) | Submitted through GitHub private vulnerability reporting: **GHSA-3xhw-9fm8-65mm**. The advisory was not public when this pack was written (the page returned HTTP 404 to an unauthenticated fetch). | <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm> · [`disclosure/contact-log.md`](disclosure/contact-log.md) |
+| 2026-12-13 | Report repo made public; VulnCheck CVE request submitted — `cf87db06-b00c-4309-9112-02c7450beaee`. | [`submission/vulncheck/timeline.md`](submission/vulncheck/timeline.md) |
 
 ## Vulnerabilities found
 

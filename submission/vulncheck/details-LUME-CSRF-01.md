@@ -111,8 +111,8 @@ Safari do not implement PNA, and the rebinding read path is not cross-origin.
 
 ## Proof of concept and evidence
 
-Report repo (private during coordinated disclosure):
-https://github.com/Teycir/cua-lume-csrf-cve
+Report repo: https://github.com/Teycir/cua-lume-csrf-cve (public; contains
+PoCs, evidence and the full report — static finding, no runtime execution)
 
 - `cve-submission/report.md` — full report, every claim line-referenced
 - `evidence/source_snippets.txt` — the six code excerpts with line numbers
@@ -137,5 +137,6 @@ Before routing, at the HTTP layer:
 ## Disclosure status
 
 Reported to trycua via GitHub private vulnerability reporting on 2026-12-12 —
-GHSA `GHSA-3xhw-9fm8-65mm` (private). CVE assignment is being requested via
-VulnCheck. No acknowledgement yet; timing flexible, deferred to vendor.
+GHSA `GHSA-3xhw-9fm8-65mm` (private). CVE assignment requested from VulnCheck
+on 2026-12-13 (submission `cf87db06-b00c-4309-9112-02c7450beaee`). No
+acknowledgement yet; timing flexible, deferred to vendor.

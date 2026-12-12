@@ -6,8 +6,9 @@ Channel: GitHub private vulnerability reporting, per `trycua/cua/.github/SECURIT
 
 | # | Contact | Address | Purpose | Status | Date (UTC) | Reference |
 |---|---------|---------|---------|--------|------------|-----------|
-| 1 | trycua GitHub security | `github.com/trycua/cua/security/advisories/new` | Private advisory: LUME-CSRF-01 | submitted | 2026-12-12 (time not recorded) | **GHSA-3xhw-9fm8-65mm** — <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm>. Fields: severity High, CVSS 9.5 `AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`, CWE-352/306/346/73, affected `<= 0.11.0`. The page returned HTTP 404 to an unauthenticated fetch when this pack was written, so the advisory is most likely still private. |
-| 2 | — | — | Vendor acknowledgement | awaiting | — | — |
+| 1 | VulnCheck (CVE request) | VulnCheck portal | CVE assignment request: LUME-CSRF-01 | sent | 2026-12-13 | Submission ID `cf87db06-b00c-4309-9112-02c7450beaee` |
+| 2 | trycua GitHub security | `github.com/trycua/cua/security/advisories/new` | Private advisory: LUME-CSRF-01 | submitted | 2026-12-12 (time not recorded) | **GHSA-3xhw-9fm8-65mm** — <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm>. Fields: severity High, CVSS 9.5 `AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`, CWE-352/306/346/73, affected `<= 0.11.0`. The page returned HTTP 404 to an unauthenticated fetch when this pack was written, so the advisory is most likely still private. |
+| 3 | — | — | Vendor acknowledgement | awaiting | — | — |
 
 ## Sent package
 

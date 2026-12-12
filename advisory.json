@@ -29,7 +29,7 @@
   ],
   "cve": {
     "ids": [],
-    "status": "No CVE requested. GitHub private advisory GHSA-3xhw-9fm8-65mm."
+    "status": "CVE assignment requested from VulnCheck 2026-12-13, submission cf87db06-b00c-4309-9112-02c7450beaee; no CVE ID issued yet. GitHub private advisory GHSA-3xhw-9fm8-65mm."
   },
   "ghsa": {
     "id": "GHSA-3xhw-9fm8-65mm",
@@ -38,8 +38,8 @@
     "public": false
   },
   "related_cves": [],
-  "disclosure": "GitHub private vulnerability reporting only (trycua/cua/.github/SECURITY.md). Submitted 2026-12-12; no public issue; no fixed deadline.",
-  "status": "Open — reported privately, no fix or advisory publication confirmed.",
+  "disclosure": "GitHub private vulnerability reporting only (trycua/cua/.github/SECURITY.md). Submitted 2026-12-12; VulnCheck CVE request sent 2026-12-13 (cf87db06-b00c-4309-9112-02c7450beaee); report repo public since 2026-12-13; no fixed deadline.",
+  "status": "Open — reported privately and to VulnCheck, no fix or advisory publication confirmed.",
   "notes": [
     "The advisory page returned HTTP 404 to an unauthenticated fetch when this pack was written; treat the GHSA as private, not published.",
     "The guest-to-host write path is reasoned from source and was not executed."

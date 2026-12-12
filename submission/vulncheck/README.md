@@ -2,12 +2,14 @@
 
 CVE request package for VulnCheck.
 
-- **Report repo:** https://github.com/Teycir/cua-lume-csrf-cve (**private** —
-  flip public at coordinated disclosure; VulnCheck can be given access or the
-  repo made public after vendor acknowledgement)
+- **VulnCheck submission:** `cf87db06-b00c-4309-9112-02c7450beaee`, sent **2026-12-13**
+
+- **Report repo:** https://github.com/Teycir/cua-lume-csrf-cve (**public**
+  since 2026-12-13 — linked from the VulnCheck submission)
 - **Vendor advisory:** GHSA `GHSA-3xhw-9fm8-65mm` (trycua/cua, submitted
   2026-12-12, private/triage)
-- **Status:** awaiting VulnCheck/CNA outcome and vendor acknowledgement
+- **Status:** VulnCheck request sent; awaiting CNA outcome and vendor
+  acknowledgement
 
 ## Files
 

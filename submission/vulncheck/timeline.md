@@ -6,7 +6,7 @@
 | 2026-12-12 | `run`/`pull`/`push` routes and `sharedDirectories` parse traced end to end; code excerpts captured |
 | 2026-12-12 | Report written; private advisory text prepared |
 | 2026-12-12 (time not recorded) | Submitted to trycua via GitHub private vulnerability reporting — GHSA `GHSA-3xhw-9fm8-65mm` (private; page 404'd unauthenticated at pack time) |
-| 2026-12-13 | VulnCheck CVE request prepared (`submission/vulncheck/`) |
+| 2026-12-13 | VulnCheck CVE request submitted — ID `cf87db06-b00c-4309-9112-02c7450beaee` |
 | — | Vendor acknowledgement — pending |
 | — | CVE ID issued — pending |
 | — | Runtime PoC on macOS host — pending (static finding) |
