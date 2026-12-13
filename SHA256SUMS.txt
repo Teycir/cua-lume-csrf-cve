@@ -1,8 +1,8 @@
-9af79d2598b0a662fb5c51ee29ab6bb5def270ec860d40e2752a548ec086bb78  ./advisory.json
-1d08f9d6f6abe5960ff51d03fdda716f5edf5b98b535103310309a3f8f6a5714  ./cve-submission/advisory.md
+0a4825a0e37afad633188e7a49efb6d3a7e3bc3b4f214b1a116e3c4c557646f2  ./advisory.json
+2ae79042b1e0d0283cbbbb423154200422100b24ad252c4e7c988d491d6687bb  ./cve-submission/advisory.md
 9fc3c8d5a950c48708b2dadb5656ee9742b8254b07553c39e92aa673f0fee083  ./cve-submission/attack-path-simple.md
 668b4018131edd64a4ead73fa43d425795d01a3072f055698c968d6e95c9984b  ./cve-submission/report.md
-2cf33b68790d630f02cd7b158aaf4aa7df599e4a0cbf4e696b6b3a04b877317b  ./disclosure/contact-log.md
+c72a88795437b59e69996ba10f36accdbeb9f6ec92ef64627f62fe0a6464f0c4  ./disclosure/contact-log.md
 134b7887598b8b6e78dcffd302df01c9a9451ce2cecf6b59102666803dea5932  ./evidence/environment.txt
 6d17e8058892e10a8ab3a1ebd5f8eff38fbe96173c092bdf2b0bccebae3bb7f9  ./evidence/source_snippets.txt
 b5df2ec56e4e9ab420baebea7d32507c3cb64e59d44acb6ec6dba09fbb74ced7  ./evidence/upstream_status_20261213.txt
@@ -11,8 +11,8 @@ d95ff7e3d4d1284891aff6c7d2377b2ec8fa057ad23ec3a2231993f9b6d8d618  ./LICENSE
 ff7ac7647875c093de67f03073a8049ea2570b1375f1c61aa99001b645627cd8  ./pocs/csrf.html
 50a93ba848d8098e1d6b8ccf21995687a248a693ca1c2cdca22e0d5541c541d6  ./pocs/rebind.html
 71377e3f2e903bccb3669df3e73e25c50969ef801e1acb9d315bde5019fa51e5  ./pocs/verify-headers.sh
-7e34068faae423649aaa419c7c205e7e0664109c84da472d4904ac92a082e9c7  ./README.md
-268a7d1464c473a05aef2ac71003833ceeb4c4e4875d91ef7ebafad7e9071cd6  ./submission/vulncheck/details-LUME-CSRF-01.md
-18caa19d218b37527654fde643b52b6d2004fcb38c01a4f0ae9ad8f349b99400  ./submission/vulncheck/form-answers.md
+d933e385899decd82636f99817c5232266d942ec5c8ebcb31bdf512e91794724  ./README.md
+1389ed3be3a8f4a4e269f35d8d2d5dfbcb1f7d5138a8fad82b7f59511b2a0eef  ./submission/vulncheck/details-LUME-CSRF-01.md
+572a20a03932cd092a06bf31310606126acc25815f81b9733e2feefac7344f2e  ./submission/vulncheck/form-answers.md
 09939d6b315e893013cf819c483f179fc7321d952cbc4376584f638ab607627f  ./submission/vulncheck/README.md
 41a405ed794ec83ecde512eebf2b6c28b132cf2fad72cc3ba05cc58b78aea116  ./submission/vulncheck/timeline.md

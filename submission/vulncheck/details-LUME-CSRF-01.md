@@ -1,7 +1,9 @@
 # LUME-CSRF-01 — `lume serve` has no browser guard: CSRF + DNS rebinding → VM control, host file write, VM disk exfiltration
 
-**Severity:** High — CVSS:3.1 9.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`
-(9.6 if `A:H`; CVSS calculator: https://www.first.org/cvss/calculator/3.1)
+**Severity:** High — CVSS:3.1 9.6 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`
+(`S:U` gives 8.3; `A:H` rounds to the same 9.6. The submission page carried 9.5;
+CVSS 3.1 rounds the computed 9.511 up, so the correct score is 9.6. Calculator:
+https://www.first.org/cvss/calculator/3.1)
 **CWE:** CWE-352 (CSRF, primary), CWE-306, CWE-346 (DNS rebinding), CWE-73
 
 ## Summary

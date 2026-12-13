@@ -45,7 +45,7 @@ comes from reading the source, not from running the server.
 
 | ID | Vulnerability | Severity | CVSS 3.1 | Status |
 |---|---|---|---|---|
-| LUME-CSRF-01 | `lume serve` loopback API: no auth, no `Host`/`Origin`/`Content-Type` check → CSRF and DNS rebinding → VM control, host file write, VM disk exfiltration | High | 9.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L` | Reported privately 2026-12-12; GHSA-3xhw-9fm8-65mm |
+| LUME-CSRF-01 | `lume serve` loopback API: no auth, no `Host`/`Origin`/`Content-Type` check → CSRF and DNS rebinding → VM control, host file write, VM disk exfiltration | High | 9.6 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L` | Reported privately 2026-12-12; GHSA-3xhw-9fm8-65mm |
 
 ## The bug, simply
 
@@ -112,11 +112,13 @@ read branch (DNS rebinding):
 
 ## Severity
 
-- **High 9.5** — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`
-- **9.6** if deleting all VMs counts as a full loss of availability
-  (`A:H`).
+- **High 9.6** — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`
+- `A:H` gives the same rounded score (9.6). The vector was submitted with
+  `A:L`.
 - **8.3** if scope is unchanged (`S:U`) — `AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:L`.
-  The 9.5 relies on `S:C`: the page acts on the host through the daemon.
+  The 9.6 relies on `S:C`: the page acts on the host through the daemon.
+- **Correction:** the GHSA text and the VulnCheck submission say 9.5. CVSS 3.1
+  rounds the computed 9.511 up to 9.6. The vector is unchanged.
 - Why `S:C`: the page acts through the daemon on the host, outside the API's
   own scope. Why `UI:R`: the user must open the hostile page.
 

@@ -27,7 +27,7 @@ Source: <https://vulncheck.com/advisories/report>. Values are ready to paste.
 
 - **VulnCheck submission ID:** `cf87db06-b00c-4309-9112-02c7450beaee` (submitted 2026-12-13)
 - **Title:** `lume serve` loopback API has no Host/Origin/Content-Type check — CSRF and DNS rebinding drive VM control and host file write
-- **Severity:** High, CVSS 3.1 9.5 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L` (9.6 if A:H)
+- **Severity:** High, CVSS 3.1 9.6 `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L` — the submission page carried 9.5; the correct score is 9.6 (rounding). `S:U` gives 8.3, `A:H` still 9.6.
 - **CWE:** CWE-352 (CSRF, primary), CWE-306, CWE-346, CWE-73
 - **Affected component:** `libs/lume/src/Server/Server.swift` (`HTTPChannelHandler` `:24-70`, routes `:197-431`, bind `:478`), `libs/lume/src/Server/Requests.swift:47-66`, `libs/lume/src/Server/Handlers.swift:555,688,762`
 - **Privileges:** none — any web page the user visits while `lume serve` runs (HTTP API on `127.0.0.1:7777`)
