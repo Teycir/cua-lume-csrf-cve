@@ -37,7 +37,7 @@ comes from reading the source, not from running the server.
 | 2026-12-12 | Clone of `trycua/cua` at `038143f` (Lume 0.11.0). Static audit of the loopback listeners: `cua-daemon`, `cua-spacesd`, relay viewer, signed file URLs found sound; `lume serve` found without a browser guard. | [`evidence/environment.txt`](evidence/environment.txt) · [`evidence/source_snippets.txt`](evidence/source_snippets.txt) |
 | 2026-12-12 | Run route, pull route, push route and `sharedDirectories` parse traced end to end; code excerpts captured. | [`evidence/source_snippets.txt`](evidence/source_snippets.txt) |
 | 2026-12-12 | Full report written; GitHub private advisory text prepared. | [`cve-submission/report.md`](cve-submission/report.md) · [`cve-submission/advisory.md`](cve-submission/advisory.md) |
-| 2026-12-12 (time not recorded) | Submitted through GitHub private vulnerability reporting: **GHSA-3xhw-9fm8-65mm**. The advisory was not public when this pack was written (the page returned HTTP 404 to an unauthenticated fetch). | <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm> · [`disclosure/contact-log.md`](disclosure/contact-log.md) |
+| 2026-12-12 (time not recorded) | Submitted through GitHub private vulnerability reporting: **GHSA-3xhw-9fm8-65mm**. The page still returned HTTP 404 to an unauthenticated fetch on 2026-12-13, so the advisory is not visible publicly. | <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm> · [`disclosure/contact-log.md`](disclosure/contact-log.md) |
 | 2026-12-13 | Report repo made public; VulnCheck CVE request submitted — `cf87db06-b00c-4309-9112-02c7450beaee`. | [`submission/vulncheck/timeline.md`](submission/vulncheck/timeline.md) |
 | 2026-12-13 | Upstream re-check: `main` = `35a52b1` still has no `Origin`/`Host`/`Sec-Fetch` check, the `sharedDirectories` parse is unchanged, 26 routes. A `0.11.1` nightly exists; no stable fix. Static check only. | [`evidence/upstream_status_20261213.txt`](evidence/upstream_status_20261213.txt) |
 
@@ -216,9 +216,10 @@ python3 -m http.server 8000     # serve pocs/csrf.html from the pack
 
 Reported through GitHub private vulnerability reporting, which
 `trycua/cua/.github/SECURITY.md` names as the only channel. Advisory:
-GHSA-3xhw-9fm8-65mm. The package was not public when this file was written.
-No fix is known, and no CVE ID was requested. Coordinated with the vendor; no
-fixed deadline.
+GHSA-3xhw-9fm8-65mm; the page returned HTTP 404 to an unauthenticated fetch on
+2026-12-13. The pack is public since 2026-12-13. A CVE was requested from
+VulnCheck on 2026-12-13 (`cf87db06-b00c-4309-9112-02c7450beaee`); no CVE ID
+yet. No fix is known. Timing is deferred to the vendor.
 
 Contact record: [`disclosure/contact-log.md`](disclosure/contact-log.md)
 
