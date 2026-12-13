@@ -93,8 +93,9 @@ PoC files (not executed — see caveat): `pocs/csrf.html`, `pocs/rebind.html`,
 4. **Disclosure** — rebinding reads VM metadata, VNC URLs with passwords,
    disk paths, daemon log; `"vnc":"enabled"` on run exposes a VNC server.
 
-Preconditions: `lume serve` running (default background service on 7777 per
-docs; macOS Spaces need it), victim opens a hostile page. Chrome's Private
+Preconditions: `lume serve` running (HTTP API on `http://localhost:7777`; the
+docs say to start it with `lume serve` and list no authentication), victim opens
+a hostile page. Chrome's Private
 Network Access may block the subresource request while enforced; Firefox and
 Safari do not implement PNA, and the rebinding read path is not cross-origin.
 

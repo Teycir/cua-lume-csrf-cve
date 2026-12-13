@@ -39,6 +39,7 @@ comes from reading the source, not from running the server.
 | 2026-12-12 | Full report written; GitHub private advisory text prepared. | [`cve-submission/report.md`](cve-submission/report.md) · [`cve-submission/advisory.md`](cve-submission/advisory.md) |
 | 2026-12-12 (time not recorded) | Submitted through GitHub private vulnerability reporting: **GHSA-3xhw-9fm8-65mm**. The advisory was not public when this pack was written (the page returned HTTP 404 to an unauthenticated fetch). | <https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm> · [`disclosure/contact-log.md`](disclosure/contact-log.md) |
 | 2026-12-13 | Report repo made public; VulnCheck CVE request submitted — `cf87db06-b00c-4309-9112-02c7450beaee`. | [`submission/vulncheck/timeline.md`](submission/vulncheck/timeline.md) |
+| 2026-12-13 | Upstream re-check: `main` = `35a52b1` still has no `Origin`/`Host`/`Sec-Fetch` check, the `sharedDirectories` parse is unchanged, 26 routes. A `0.11.1` nightly exists; no stable fix. Static check only. | [`evidence/upstream_status_20261213.txt`](evidence/upstream_status_20261213.txt) |
 
 ## Vulnerabilities found
 
@@ -92,9 +93,11 @@ read branch (DNS rebinding):
   can destroy VMs and cached images.
 - **Disclosure:** with DNS rebinding, VM metadata, VNC URLs that carry the VNC
   password, and the daemon log are readable by the page.
-- **Exposed users:** everyone who runs `lume serve`. The docs say Lume
-  installs it as a background service on 7777 by default, and macOS Spaces
-  need it.
+- **Exposed users:** everyone who starts `lume serve`. The HTTP API reference
+  uses `http://localhost:7777` and says: start the server with `lume serve`. It
+  lists no authentication. The pages I read do not say that Lume installs it as
+  a launchd or login service, so the exposure is "users who start the API", not
+  every install.
 
 ## Affected
 
@@ -112,6 +115,8 @@ read branch (DNS rebinding):
 - **High 9.5** — `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L`
 - **9.6** if deleting all VMs counts as a full loss of availability
   (`A:H`).
+- **8.3** if scope is unchanged (`S:U`) — `AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:L`.
+  The 9.5 relies on `S:C`: the page acts on the host through the daemon.
 - Why `S:C`: the page acts through the daemon on the host, outside the API's
   own scope. Why `UI:R`: the user must open the hostile page.
 
@@ -174,12 +179,13 @@ nothing below was run by me.
 ```bash
 # --- victim Mac ---
 brew install trycua/cua/lume
-lume serve                      # background service on 127.0.0.1:7777
+lume serve                      # HTTP API on 127.0.0.1:7777
 lume ls                         # note a VM name
 
 # --- any host: prove the missing checks ---
-./pocs/verify-headers.sh MyVM   # exits 0 only if a foreign Host and Origin
+./pocs/verify-headers.sh        # exits 0 only if a foreign Host and Origin
                                 # with a text/plain body still get 200 + JSON
+./pocs/verify-headers.sh 7777   # same, with an explicit port
 
 # --- victim Mac: open the page ---
 python3 -m http.server 8000     # serve pocs/csrf.html from the pack

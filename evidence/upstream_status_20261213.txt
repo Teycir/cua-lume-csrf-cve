@@ -1,0 +1,36 @@
+Upstream re-check — trycua/cua, libs/lume (LUME-CSRF-01)
+Checked (UTC): 2026-12-13T21:47:04Z
+Method: GitHub REST and raw file reads. No build, no server run, no request
+to any lume instance. Audit host: Linux; lume runs only on macOS.
+
+main HEAD: 35a52b1cc816f6b4f227ada223587ea7f91a4c53 (committer date 2026-12-13T19:28:24Z)
+
+Files read at main:
+  libs/lume/src/Server/Server.swift   (563 lines, 26 Route( registrations)
+  libs/lume/src/Server/HTTP.swift     (123 lines, new since 0.11.0)
+  libs/lume/src/Server/Requests.swift (263 lines)
+  libs/lume/src/Server/Handlers.swift (1172 lines)
+
+Header checks at main:
+  grep -nE 'Origin|Sec-Fetch|"Host"' over those files -> no match.
+  The only "Content-Type" strings are response headers:
+    Server.swift:559 and HTTP.swift:90.
+  No request decision uses Host, Origin, Referer or Sec-Fetch-Site.
+
+Shared directory parse at main (Requests.swift:47-63):
+  Checks only that hostPath exists and is a directory.
+  readOnly defaults to false when the field is absent (line 63).
+  LumeController.validateSharedDirectories still has no allowlist.
+
+Releases at check time:
+  lume-v0.11.0   2026-12-12T19:48:03Z  (audited version)
+  nightly-lume-v0.11.1-nightly.20261213.49068277320  2026-12-13T04:53:04Z
+
+Result: the pattern is unchanged on main. No stable fix found at check time.
+This is a static check only; a runtime test needs a macOS host.
+
+Docs checked for the exposure claim:
+  docs/content/docs/lume/reference/http-api.mdx:19,22
+    http://localhost:7777 ; "Start the server with `lume serve`"
+  docs/content/docs/lume/index.mdx and quickstart.mdx: no launchd or
+  background-service statement.
