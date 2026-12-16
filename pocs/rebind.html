@@ -5,7 +5,10 @@
 <h1>LUME-CSRF-01 PoC (DNS rebinding, read replies)</h1>
 <p id="log"></p>
 <script>
-// Not executed during the audit.
+// Not executed during the audit. DNS rebinding is a secondary path in v0.3.
+// TTL 0 does not guarantee that the browser re-resolves or accepts the
+// loopback destination; test DNS pinning, connection reuse, browser LNA and
+// Host acceptance separately, and prefer the HTTPS CSRF tests first.
 // Host the page at http://rebind.attacker.tld:7777/ (port 7777 so the origin
 // port matches). Point the A record at the attacker host with TTL 0, open the
 // page, then switch the A record to 127.0.0.1.

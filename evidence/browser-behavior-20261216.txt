@@ -1,0 +1,50 @@
+Browser security assumptions for LUME-CSRF-01 — updated 2026-12-16
+Audit host: Linux; no macOS host was available. No browser runtime test was
+done. This file records current browser documentation reviewed for v0.3-v0.5.
+For each browser, record one of three T1 outcomes: blocked before Lume;
+delivered after permission is granted; delivered without a prompt. T1 uses
+read-only GET /lume/vms; POST /lume/vms is VM creation and is not a probe.
+
+Chrome (Local Network Access, LNA):
+  - Chrome 142 restricts requests from a public website to a local IP address
+    or loopback behind a permission prompt.
+  - The permission is restricted to secure contexts. A page served over plain
+    HTTP from a public host cannot get the prompt; the request fails.
+  - Later Chrome releases split the permission into local-network and
+    loopback-network. The practical result for this finding is the same:
+    public-to-loopback requests can need explicit user permission.
+  Sources:
+    https://chromestatus.com/feature/5152728072060928
+    https://developer.chrome.com/release-notes/142
+    https://developer.chrome.com/blog/local-network-access
+
+Firefox (Local Network Access):
+  - Starting in Firefox 153 (released 2026-07-21), Local Network Access
+    protections are enabled by default for all desktop users.
+  - Mozilla Support documents a permission prompt when a public website tries
+    to access apps, services, or devices on the local network or device.
+  - Use the current Firefox version and record the prompt state and result.
+  Sources:
+    https://support.mozilla.org/en-US/kb/control-personal-device-local-network-permissions-firefox
+    https://www.firefox.com/en-US/firefox/153.0/releasenotes
+    https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Local_network_access
+
+Safari:
+  - Do not assume Safari behaves like Chrome or Firefox.
+  - Test the actual Safari and macOS version separately. Record whether a
+    local-network prompt appears and whether the request reaches Lume.
+
+Effect on this finding:
+  - The v0.2 statement "Firefox and Safari do not implement PNA" is outdated.
+    Chrome and Firefox now have Local Network Access permission models.
+  - Browser delivery of a cross-origin request is not proven by source code.
+    It depends on the browser, its version, the page's secure context, and
+    whether the user grants or denies local-network access.
+  - A browser permission prompt for local-network access is not approval of a
+    VM operation. The user-approval claim in T2 must keep this distinction.
+  - The browser page is a manual validation harness (tester clicks Send and
+    confirms the dialog for state-changing paths), not a drive-by exploit.
+  - The runtime kit now uses an HTTPS origin with a valid certificate and
+    records each browser separately.
+
+This is a static documentation check only. No browser test was run.

@@ -1,57 +1,70 @@
 {
   "schema": "cve-repo-advisory/1",
   "repo": null,
-  "as_of": "2026-12-13",
+  "as_of": "2026-12-16",
   "source_of_truth": "This pack's own files. Null means not recorded here; never infer or invent values.",
-  "title": "lume: loopback HTTP API has no Host, Origin or Content-Type check (LUME-CSRF-01)",
+  "title": "lume: HTTP API lacks authentication and browser-origin protections, potentially enabling cross-origin VM control (LUME-CSRF-01)",
   "product": {
     "name": "trycua/cua — lume (Lume 0.11.0)",
     "upstream": "https://github.com/trycua/cua",
     "path": "libs/lume"
   },
-  "summary": "`lume serve` listens on 127.0.0.1:7777 with no authentication and no Host, Origin or Content-Type check. Any web page can send CORS-simple POSTs that run, stop, delete and rename VMs, pull images from any registry and push a local VM disk to any registry. POST /lume/vms/:name/run accepts sharedDirectories with no allowlist and readOnly defaulting to false, so an attacker image can mount the user's home folder read-write and reach host code execution. DNS rebinding also lets the page read answers (VM list, VNC URLs with passwords, daemon log).",
-  "affected": "lume <= 0.11.0 (commit 038143f). Same sharedDirectories parse present at nightly tags for 0.10.1 and 0.7.3; earlier tags not checked.",
-  "fix_status": "No fix recorded as of 2026-12-13; main 35a52b1 still has the pattern (static check).",
-  "cwe": ["CWE-352", "CWE-306", "CWE-346", "CWE-73"],
+  "summary": "`lume serve` listens on 127.0.0.1:7777 with no authentication requirement and no Host, Origin or Content-Type check. Source confirms the API accepts requests without authentication or browser-origin validation. A cross-origin browser request using a text/plain body is technically plausible; actual delivery depends on browser Local Network Access protections. The source shows that POST /lume/vms/:name/run accepts sharedDirectories with no allowlist and readOnly defaulting to false, so a requested VM can mount any host folder read-write. Browser CSRF, DNS rebinding, guest-to-host write and host code execution are not runtime-verified; DNS rebinding is a secondary path and host code execution is a hypothesis.",
+  "affected": "Fully audited version: Lume 0.11.0 (commit 038143fb22025186d2c14a57c6571b1c99c15d10). The same relevant code pattern was also observed in selected nightly builds (0.10.1 and 0.7.3 tags); the complete affected-version range has not been established.",
+  "fix_status": "No stable fix found as of 2026-12-16; main 65c84a9 and nightly-lume-v0.11.1-nightly.20261213.49068277320 still have the pattern (static check).",
+  "browser_delivery": "Not runtime-verified. Chrome 142+ and Firefox 153+ use Local Network Access permission controls for public pages reaching loopback; the permission needs a secure context (HTTPS with a trusted certificate). Safari must be tested separately. A browser local-network permission prompt is not approval of a VM operation. Audit host: Linux; no macOS host available.",
+  "cwe": ["CWE-306", "CWE-346", "CWE-352", "CWE-73"],
+  "cwe_roles": {
+    "CWE-306": "Primary candidate: missing authentication for a critical function; loopback binding is not authentication.",
+    "CWE-346": "Browser-origin validation weakness.",
+    "CWE-352": "Potential browser attack mechanism; the API does not rely on ambient browser session credentials, so this is not treated as classic CSRF only.",
+    "CWE-73": "External control of host path through sharedDirectories."
+  },
   "findings": [
     {
       "id": "LUME-CSRF-01",
-      "title": "lume serve loopback API: no auth, no Host/Origin/Content-Type check -> CSRF and DNS rebinding -> VM control, host file write, VM disk exfiltration",
-      "severity": "High",
+      "title": "lume serve HTTP API lacks authentication and browser-origin protections, potentially enabling cross-origin VM control; browser CSRF, DNS rebinding, host write and code execution unverified",
+      "severity": "High (provisional)",
       "cvss_version": "3.1",
-      "cvss_score": 9.6,
-      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L",
-      "cwe": ["CWE-352", "CWE-306", "CWE-346", "CWE-73"],
+      "cvss_score": 8.3,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:L",
+      "cvss_submitted_score": 9.6,
+      "cvss_submitted_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L",
+      "cwe": ["CWE-306", "CWE-346", "CWE-352", "CWE-73"],
       "cve": null,
-      "status": "Reported privately 2026-12-12 via GHSA-3xhw-9fm8-65mm",
-      "note": "9.6 computed; A:H gives the same rounded score. The GHSA text and the VulnCheck form say 9.5 (rounding). Static finding; lume needs macOS, audit host was Linux, PoCs not executed."
+      "status": "Static finding; reported privately 2026-12-12 via GHSA-3xhw-9fm8-65mm (triage, no comments, no CVE ID)",
+      "note": "v0.5 (2026-12-16) keeps 8.3 with S:U as provisional and does not recommend submitting a CVSS revision until runtime tests produce evidence. C:H and I:H are worst-case assumptions, not demonstrated; if T2 succeeds but T3 fails, lower impact metrics to match evidence. UI:R may need review if browser local-network permission is required; the permission is not approval of the VM operation. Original GHSA/VulnCheck submission used S:C and 9.6 (text carried 9.5 from rounding). No runtime test: lume needs macOS, audit host was Linux and no macOS host was available; PoCs not executed. T1 uses read-only GET /lume/vms (POST /lume/vms is VM creation). The browser page is a manual validation harness, not a drive-by exploit. Host code execution is not demonstrated."
     }
   ],
   "cve": {
     "ids": [],
-    "status": "CVE assignment requested from VulnCheck 2026-12-13, submission cf87db06-b00c-4309-9112-02c7450beaee; no CVE ID issued yet. GitHub private advisory GHSA-3xhw-9fm8-65mm."
+    "status": "CVE assignment requested from VulnCheck 2026-12-13, submission cf87db06-b00c-4309-9112-02c7450beaee; no CVE ID issued as of 2026-12-16. GitHub private advisory GHSA-3xhw-9fm8-65mm."
   },
   "ghsa": {
     "id": "GHSA-3xhw-9fm8-65mm",
     "url": "https://github.com/trycua/cua/security/advisories/GHSA-3xhw-9fm8-65mm",
     "submitted": "2026-12-12",
-    "public": false
+    "state": "triage",
+    "public": false,
+    "last_checked": "2026-12-16"
   },
   "related_cves": [],
   "disclosure": "GitHub private vulnerability reporting only (trycua/cua/.github/SECURITY.md). Submitted 2026-12-12; VulnCheck CVE request sent 2026-12-13 (cf87db06-b00c-4309-9112-02c7450beaee); report repo public since 2026-12-13; no fixed deadline.",
-  "status": "Open — reported privately and to VulnCheck, no fix or advisory publication confirmed.",
+  "status": "Open — reported privately and to VulnCheck; no vendor acknowledgement, fix or CVE ID confirmed as of 2026-12-16.",
   "notes": [
-    "The advisory page returned HTTP 404 to an unauthenticated fetch when this pack was written; treat the GHSA as private, not published.",
-    "The guest-to-host write path is reasoned from source and was not executed."
+    "The advisory page returned HTTP 404 to an unauthenticated fetch when this pack was written; the GHSA is still in triage and not published.",
+    "The guest-to-host write and LaunchAgent path are reasoned from source and were not executed. See pocs/runtime/README.md for T1-T4; T3a-1 and T3a-2 test the HTTP API path (world-writable temp dir and restricted test-user dir).",
+    "v0.2-v0.5 corrections (CVSS 8.3 provisional, affected version wording, browser LNA update, T1 endpoint correction, CWE/title update) have not been sent to the vendor or VulnCheck. Drafts are in disclosure/corrections/. Review final evidence before sending.",
+    "Browser Local Network Access assumptions updated on 2026-12-16; see evidence/browser-behavior-20261216.txt. T1 uses read-only GET /lume/vms; POST /lume/vms is the VM creation endpoint."
   ],
   "files": {
     "readme": "README.md",
     "reports": ["cve-submission/report.md"],
-    "status_records": ["disclosure/contact-log.md"],
-    "poc": ["pocs/"],
+    "status_records": ["disclosure/contact-log.md", "disclosure/corrections/"],
+    "poc": ["pocs/", "pocs/runtime/"],
     "evidence": ["evidence/"],
     "submission": ["cve-submission/"],
     "disclosure": ["disclosure/"],
-    "checksums": ["SHA256SUMS.txt", "evidence/SHA256SUMS.txt"]
+    "checksums": ["SHA256SUMS.txt", "evidence/SHA256SUMS.txt", "submission/vulncheck/SHA256SUMS"]
   }
 }

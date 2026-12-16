@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>LUME-CSRF-01 browser test</title></head>
+<body>
+<h1>LUME-CSRF-01 browser test</h1>
+<p>Serve this page from an <strong>HTTPS origin with a valid certificate</strong>
+that the browser trusts (for example
+<code>https://&lt;attacker-host&gt;/pocs/runtime/csrf-browser-test.html</code>).
+Plain HTTP is not a valid test origin for current browsers. Use only a
+disposable test VM. The reply is opaque; check the Lume server log to confirm
+the request reached the handler.</p>
+<p><strong>T1 (safe connectivity):</strong> keep <code>GET /lume/vms</code>.
+<strong>T2 (VM operation):</strong> choose POST and use
+<code>/lume/vms/&lt;disposable-test-vm&gt;/stop</code>. Do not POST
+<code>/lume/vms</code>: that is the VM creation endpoint.</p>
+<p>This page is a manual validation harness, not a drive-by exploit. The tester
+opens the page, sets the request, clicks Send request, and confirms the dialog
+for state-changing paths. Keep these safety controls.</p>
+<p>Record each browser separately: prompt shown? permission denied or granted?
+Did the request reach Lume? A local-network permission grant is not approval of
+a VM operation.</p>
+<p>This page secure context: <span id="secure">unknown</span></p>
+<label>Method
+  <select id="method">
+    <option value="GET" selected>GET</option>
+    <option value="POST">POST</option>
+  </select>
+</label><br>
+<label>API base <input id="api" size="32" value="http://127.0.0.1:7777"></label><br>
+<label>Path <input id="path" size="40" value="/lume/vms"></label><br>
+<label>JSON body (POST only) <textarea id="body" rows="3" cols="50"></textarea></label><br>
+<button id="send">Send request</button>
+<pre id="log"></pre>
+<script>
+const logEl = document.getElementById('log');
+const log = (s) => { logEl.textContent += s + '\n'; };
+document.getElementById('secure').textContent = String(window.isSecureContext);
+
+const methodEl = document.getElementById('method');
+const bodyEl = document.getElementById('body');
+function syncBody() {
+  bodyEl.disabled = methodEl.value === 'GET';
+  if (methodEl.value === 'GET') bodyEl.value = '';
+}
+methodEl.addEventListener('change', syncBody);
+syncBody();
+
+document.getElementById('send').addEventListener('click', async () => {
+  const method = methodEl.value;
+  const api = document.getElementById('api').value.trim().replace(/\/$/, '');
+  const path = document.getElementById('path').value.trim();
+  const bodyText = bodyEl.value.trim();
+  let body;
+  if (method === 'POST') {
+    try {
+      body = bodyText ? JSON.parse(bodyText) : {};
+    } catch (e) {
+      log('invalid JSON body: ' + e.message);
+      return;
+    }
+    if (path === '/lume/vms' || /(stop|delete|prune|run|push|pull|rename|clone)/i.test(path)) {
+      if (!confirm('POST to ' + path + ' changes state. Send it to the disposable test VM only?')) {
+        return;
+      }
+    }
+  }
+  try {
+    const opts = method === 'GET'
+      ? { method: 'GET', mode: 'no-cors', cache: 'no-store' }
+      : {
+          method: 'POST',
+          mode: 'no-cors',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain' }, // safelisted: no preflight
+          body: JSON.stringify(body)
+        };
+    await fetch(api + path, opts);
+    log('request sent (opaque response): ' + method + ' ' + api + path);
+    log('now check the lume serve log for: Received request / ' + path);
+  } catch (e) {
+    log('fetch rejected (possible local-network block or denied permission): ' + e.name + ': ' + e.message);
+  }
+});
+</script>
+</body>
+</html>

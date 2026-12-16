@@ -1,0 +1,49 @@
+Upstream re-check — trycua/cua, libs/lume (LUME-CSRF-01)
+Checked (UTC): 2026-12-16
+Method: GitHub REST/release API and raw file reads at main and at the
+0.11.1 nightly tag. No build, no server run, no request to any lume instance.
+Audit host: Linux; lume runs only on macOS.
+
+main HEAD: 65c84a97cd518173aab66e9f4b4189cd1a353f92
+  committer date: 2026-12-15T08:28:41Z
+Nightly tag checked: nightly-lume-v0.11.1-nightly.20261213.49068277320
+  published: 2026-12-13T04:53:04Z, prerelease=true
+Latest stable release: lume-v0.11.0 (2026-12-12T19:48:03Z)
+No stable 0.11.1 release and no stable security fix found at check time.
+
+Files read at main:
+  libs/lume/src/Server/Server.swift   (563 lines, 26 Route( registrations)
+  libs/lume/src/Server/HTTP.swift     (123 lines)
+  libs/lume/src/Server/Requests.swift (263 lines)
+  libs/lume/src/Server/Handlers.swift (1172 lines)
+  libs/lume/src/Commands/Serve.swift  (63 lines)
+
+Header checks at main:
+  grep -nE 'Origin|Sec-Fetch|Referer|"Host"' over Server/*.swift and
+  Commands/Serve.swift:
+    Server.swift:49          headers[name.description] = value   (log map)
+    HTTP.swift:42            headers[headerComponents[0]...]     (parser map)
+    HTTP.swift:99            headers["Content-Length"] = ...     (response)
+  No request decision uses Host, Origin, Referer or Sec-Fetch-Site.
+  The only Content-Type strings are response headers.
+
+Shared directory parse at main (Requests.swift:47-66):
+  Checks only that hostPath exists and is a directory.
+  readOnly defaults to false when the field is absent (line 63).
+  LumeController.validateSharedDirectories still has no allowlist.
+
+Bind at main:
+  Server/Server.swift:478  bootstrap.bind(host: "127.0.0.1", ...)
+
+0.11.1 nightly tag:
+  Same result: no Host/Origin/Referer/Sec-Fetch check, same sharedDirectories
+  parse, bind 127.0.0.1. This is a nightly build, not a stable security fix.
+
+GitHub advisory GHSA-3xhw-9fm8-65mm (API read):
+  state: triage; severity: critical; score: 9.6;
+  vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:L;
+  cve_id: null; comments: 0; updated_at: 2026-12-12T22:41:29Z.
+
+Result: the pattern is unchanged on main and on the 0.11.1 nightly.
+No vendor acknowledgement or CVE ID was visible at check time.
+This is a static check only; a runtime test needs a macOS host.
